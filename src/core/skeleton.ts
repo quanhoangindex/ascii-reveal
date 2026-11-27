@@ -7,6 +7,7 @@
  * classic shimmer. Two wave patterns alternate in steps, so glyphs scramble inside the band.
  */
 import { hash } from './util';
+import { layoutParts, parseLayout, styleString, type SkeletonLayout } from './skeleton-layout';
 
 export type SkeletonVariant = 'dither' | 'scan' | 'braille' | 'terminal';
 
@@ -93,6 +94,8 @@ export interface SkeletonSpec {
   css?: boolean;
   /** Shimmer. Default true. Set false for long lists: a still glyph pattern paints as fast as a gray box. */
   animate?: boolean;
+  /** A measured layout (from `measureSkeleton` / the auto skeleton's "copy" output). Overrides `lines` and `rows`. */
+  layout?: string | SkeletonLayout;
 }
 
 export const SKELETON_WIDTHS = ['100%', '94%', '72%', '88%', '60%'];
@@ -102,8 +105,13 @@ export const skeletonDelay = (i: number) => `${(i * 0.09).toFixed(2)}s`;
 
 /** HTML string for non-React use: `el.innerHTML = asciiSkeletonHTML({ lines: 3 })`, then `animateSkeletons()` to start the shimmer. */
 export function asciiSkeletonHTML(spec: SkeletonSpec = {}): string {
-  const { variant = 'dither', lines = 3, widths = SKELETON_WIDTHS, rows, seed = 1, css: withCss = true, animate = true } = spec;
+  const { variant = 'dither', lines = 3, widths = SKELETON_WIDTHS, rows, seed = 1, css: withCss = true, animate = true, layout } = spec;
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  if (layout) {
+    const l = parseLayout(layout);
+    const body = layoutParts(l, variant, seed).map((p) => `<span class="${p.cls}" style="${styleString(p.style)}"><span class="ars-base">${esc(p.text)}</span></span>`).join('');
+    return `${withCss ? `<style>${SKELETON_CSS}</style>` : ''}<span class="ars ars-${variant}" style="height:${l.h}px" data-ascii-skeleton${animate ? ` data-ars-animate="${seed}"` : ''} aria-hidden="true">${body}</span>`;
+  }
   const group = (i: number, cls: string, style: string, n: number) => {
     const b = skeletonBase(variant, seed * 97 + i * 13, n, rows ? BLOCK_LEN : LINE_LEN);
     return `<span class="${cls}" style="${style}"><span class="ars-base">${esc(b)}</span></span>`;

@@ -1,6 +1,7 @@
 import { createElement, useEffect, useMemo, useRef, type CSSProperties, type ElementType, type HTMLAttributes } from 'react';
 import { BLOCK_LEN, LINE_LEN, SKELETON_CSS, SKELETON_WIDTHS, skeletonBase, type SkeletonVariant } from './core/skeleton';
 import { animateSkeleton } from './core/skeleton-anim';
+import { layoutParts, parseLayout, type SkeletonLayout } from './core/skeleton-layout';
 
 export interface AsciiSkeletonProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
   /** Glyph style: `dither` (shaded blocks, default), `scan` (decode glyphs), `braille` (fine dots), `terminal` (0/1 in your accent color). */
@@ -22,6 +23,11 @@ export interface AsciiSkeletonProps extends Omit<HTMLAttributes<HTMLElement>, 'c
   animate?: boolean;
   /** Element to render as. Default `span`. */
   as?: ElementType;
+  /**
+   * A measured layout: the skeleton takes the exact shape of your component. Get one from `<AutoSkeleton>`
+   * (its "Copy skeleton" output) or `measureSkeleton()` in `ascii-reveal/auto`. Overrides `lines` and `rows`.
+   */
+  layout?: string | SkeletonLayout;
 }
 
 const css = (v: string | number | undefined) => (typeof v === 'number' ? `${v}px` : v);
@@ -38,24 +44,29 @@ const css = (v: string | number | undefined) => (typeof v === 'number' ? `${v}px
  * </AsciiReveal>
  * ```
  */
-export function AsciiSkeleton({ variant = 'dither', lines = 3, widths = SKELETON_WIDTHS, rows, width, height, circle, seed = 1, animate = true, as = 'span', style, className, ...rest }: AsciiSkeletonProps) {
+export function AsciiSkeleton({ variant = 'dither', lines = 3, widths = SKELETON_WIDTHS, rows, width, height, circle, seed = 1, animate = true, as = 'span', layout, style, className, ...rest }: AsciiSkeletonProps) {
   const ref = useRef<HTMLElement>(null);
   const wkey = widths.join('|');
+  const lkey = layout ? (typeof layout === 'string' ? layout : JSON.stringify(layout)) : '';
+  const parsed = useMemo(() => (layout ? parseLayout(layout) : null), [lkey]); // eslint-disable-line react-hooks/exhaustive-deps
   // the markup paints as a still pattern; the shimmer starts once this runs in the browser
-  useEffect(() => (animate && ref.current ? animateSkeleton(ref.current) : undefined), [animate, variant, lines, rows, seed, width, height, circle, wkey]);
+  useEffect(() => (animate && ref.current ? animateSkeleton(ref.current) : undefined), [animate, variant, lines, rows, seed, width, height, circle, wkey, lkey]);
   // glyph text depends only on these props: don't regenerate it when the parent re-renders
   const body = useMemo(() => {
     const group = (i: number, n: number, cls: string, st: CSSProperties) =>
       createElement('span', { key: i, className: cls, style: st }, createElement('span', { className: 'ars-base' }, skeletonBase(variant, seed * 97 + i * 13, n, rows ? BLOCK_LEN : LINE_LEN)));
+    if (parsed)
+      return layoutParts(parsed, variant, seed).map((p, i) =>
+        createElement('span', { key: i, className: p.cls, style: p.style as CSSProperties }, createElement('span', { className: 'ars-base' }, p.text)));
     return rows
       ? [group(0, rows, 'ars-block', { width: css(width), height: css(height), ...(circle ? { ['--ars-radius' as string]: '50%' } : null) })]
       : Array.from({ length: lines }, (_, i) => group(i, 1, 'ars-line', { width: css(widths[i % widths.length]) }));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [variant, lines, wkey, rows, width, height, circle, seed]);
+  }, [variant, lines, wkey, rows, width, height, circle, seed, parsed]);
   const cls = `ars ars-${variant}`;
   return createElement(
     as,
-    { ...rest, ref, className: className ? `${cls} ${className}` : cls, style, 'data-ascii-skeleton': '', 'data-ars-animate': animate ? String(seed) : undefined, 'aria-hidden': true },
+    { ...rest, ref, className: className ? `${cls} ${className}` : cls, style: parsed ? { height: parsed.h, ...style } : style, 'data-ascii-skeleton': '', 'data-ars-animate': animate ? String(seed) : undefined, 'aria-hidden': true },
     // React 19 hoists and de-duplicates a <style> with href + precedence, so the CSS ships once per page.
     // React 18 renders it inline per instance (still correct, just repeated).
     createElement('style', { href: 'ascii-reveal-skeleton', precedence: 'default', dangerouslySetInnerHTML: { __html: SKELETON_CSS } } as Record<string, unknown>),

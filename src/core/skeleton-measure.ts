@@ -1,0 +1,115 @@
+/**
+ * Measure a rendered component and turn it into a skeleton layout.
+ *
+ * - Text: the browser's own line boxes (Range.getClientRects), so every wrapped line becomes a bar of its real length.
+ * - Images, video, canvas, svg, form fields, buttons and chips: one block each, with their corner radius (round = circle).
+ * - Hidden things (display:none, visibility:hidden, opacity:0) are skipped.
+ *
+ * Escape hatches on any element: `data-skeleton="ignore"` (skip it), `data-skeleton="block"` (one block, don't look inside),
+ * `data-skeleton="text"` (always read as text lines, even if it has a background).
+ *
+ * One pass of layout reads, no writes: a typical card takes well under a millisecond.
+ */
+import type { SkeletonLayout, SkeletonLayoutItem } from './skeleton-layout';
+
+const MEDIA = new Set(['IMG', 'VIDEO', 'CANVAS', 'SVG', 'PICTURE', 'IFRAME', 'INPUT', 'TEXTAREA', 'SELECT', 'METER', 'PROGRESS']);
+const CONTROL = new Set(['BUTTON']);
+const transparent = (c: string) => !c || c === 'transparent' || /rgba?\([^)]*,\s*0(\.0+)?\)$/.test(c) || /\/\s*0\)$/.test(c);
+
+interface Box { x: number; y: number; w: number; h: number }
+interface Line extends Box { fs: number }
+
+export interface MeasureOptions {
+  /** Text bar height as a share of the font size. Default 0.82 (about the height of lowercase + ascenders). */
+  textHeight?: number;
+  /** Blocks narrower than this (px) are dropped — tiny decorative dots. Default 6. */
+  minBlock?: number;
+  /** Tag every element that became a block with `data-ars-hide` (the auto skeleton uses it to hide them). */
+  mark?: boolean;
+}
+
+export function measureSkeleton(root: HTMLElement, opts: MeasureOptions = {}): SkeletonLayout {
+  const { textHeight = 0.82, minBlock = 6, mark = false } = opts;
+  const rr = root.getBoundingClientRect();
+  const W = rr.width || 1, H = rr.height || 1;
+  // only what's inside the measured box counts (overflowing text, off-card art)
+  const clip = (x: number, y: number, w: number, h: number): Box | null => {
+    const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(W, x + w), y1 = Math.min(H, y + h);
+    return x1 - x0 >= 2 && y1 - y0 >= 2 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+  };
+  const lines: Line[] = [];
+  const blocks: (Box & { r: number })[] = [];
+  const range = document.createRange();
+
+  const radiusOf = (cs: CSSStyleDeclaration, r: DOMRect) => {
+    const raw = cs.borderTopLeftRadius;
+    const px = raw.endsWith('%') ? (parseFloat(raw) / 100) * Math.min(r.width, r.height) : parseFloat(raw) || 0;
+    return px >= Math.min(r.width, r.height) / 2 - 1 ? -1 : px;
+  };
+  const block = (el: Element, cs: CSSStyleDeclaration) => {
+    const r = el.getBoundingClientRect();
+    if (mark) el.setAttribute('data-ars-hide', '');
+    if (r.width < minBlock || r.height < 2) return;
+    const b = clip(r.left - rr.left, r.top - rr.top, r.width, r.height);
+    if (b) blocks.push({ ...b, r: radiusOf(cs, r) });
+  };
+
+  const walk = (el: Element) => {
+    for (const node of Array.from(el.childNodes)) {
+      if (node.nodeType === 3) {
+        if (!/\S/.test(node.nodeValue || '')) continue;
+        const fs = parseFloat(getComputedStyle(el).fontSize) || 16;
+        range.selectNodeContents(node);
+        for (const r of Array.from(range.getClientRects())) {
+          if (r.width < 2 || r.height < 2) continue;
+          const b = clip(r.left - rr.left, r.top - rr.top, r.width, r.height);
+          if (b) lines.push({ ...b, fs });
+        }
+        continue;
+      }
+      if (node.nodeType !== 1) continue;
+      const c = node as HTMLElement;
+      const hint = c.getAttribute('data-skeleton');
+      if (hint === 'ignore') continue;
+      const cs = getComputedStyle(c);
+      const tag = c.tagName.toUpperCase();
+      // in mark mode, things this measure hid on an earlier pass still count
+      const ours = mark && (c.hasAttribute('data-ars-hide') || MEDIA.has(tag));
+      if (cs.display === 'none' || cs.opacity === '0' || (cs.visibility === 'hidden' && !ours)) continue;
+      // media, and anything already ASCII (a nested skeleton, ASCII art): one block
+      if (hint === 'block' || MEDIA.has(tag) || c.matches('.ars,[data-ascii-skeleton]')) { block(c, cs); continue; }
+      if (hint !== 'text') {
+        // buttons, and small things with their own fill (chips, badges, pills): one block in their own shape
+        const filled = !transparent(cs.backgroundColor) || cs.backgroundImage !== 'none';
+        const r = c.getBoundingClientRect();
+        const small = r.height <= 56 && r.width < W * 0.7;
+        if (CONTROL.has(tag) || c.getAttribute('role') === 'button' || (filled && small)) { block(c, cs); continue; }
+        if (cs.backgroundImage !== 'none' && !c.textContent?.trim()) { block(c, cs); continue; } // a background-image picture
+      }
+      walk(c);
+    }
+  };
+  walk(root);
+
+  // text fragments on the same visual line (bold words, links, spans) join into one bar
+  lines.sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2) || a.x - b.x);
+  const merged: Line[] = [];
+  for (const l of lines) {
+    const m = merged[merged.length - 1];
+    if (m && Math.abs(m.y + m.h / 2 - (l.y + l.h / 2)) < Math.min(m.h, l.h) * 0.5 && l.x - (m.x + m.w) < Math.max(m.fs, l.fs) * 1.2 && l.x >= m.x) {
+      const x1 = Math.max(m.x + m.w, l.x + l.w), y0 = Math.min(m.y, l.y), y1 = Math.max(m.y + m.h, l.y + l.h);
+      m.w = x1 - m.x; m.y = y0; m.h = y1 - y0; m.fs = Math.max(m.fs, l.fs);
+    } else merged.push({ ...l });
+  }
+
+  const pct = (v: number) => +((v / W) * 100).toFixed(2);
+  const items: SkeletonLayoutItem[] = [
+    ...blocks.map((b) => [1, pct(b.x), Math.round(b.y), pct(b.w), Math.round(b.h), b.r < 0 ? -1 : Math.round(b.r)] as SkeletonLayoutItem),
+    ...merged.map((l) => {
+      // a bar about as tall as the letters, centred in the line box
+      const bh = Math.max(4, Math.min(l.h, Math.round(l.fs * textHeight)));
+      return [0, pct(l.x), Math.round(l.y + (l.h - bh) / 2), pct(l.w), bh] as SkeletonLayoutItem;
+    }),
+  ];
+  return { h: Math.round(rr.height), w: Math.round(W), items };
+}
