@@ -45,6 +45,7 @@ export const SKELETON_CSS = `
 .ars-line,.ars-block{position:relative;display:block;overflow:hidden;white-space:pre;line-height:1.3;contain:inline-size layout paint style}
 .ars-line+.ars-line{margin-top:.55em}
 .ars-block{line-height:1;border-radius:var(--ars-radius,8px);background:color-mix(in srgb,currentColor 6%,transparent)}
+.ars-backdrop{opacity:.35;background:none}
 .ars-base{display:block;opacity:var(--ars-base)}
 .ars>canvas{position:absolute;left:0;top:0;pointer-events:none}
 .ars-dither{--ars-base:.22;--ars-wave:.75;--ars-band:55%}

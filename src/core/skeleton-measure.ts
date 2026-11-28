@@ -104,7 +104,12 @@ export function measureSkeleton(root: HTMLElement, opts: MeasureOptions = {}): S
 
   const pct = (v: number) => +((v / W) * 100).toFixed(2);
   const items: SkeletonLayoutItem[] = [
-    ...blocks.map((b) => [1, pct(b.x), Math.round(b.y), pct(b.w), Math.round(b.h), b.r < 0 ? -1 : Math.round(b.r)] as SkeletonLayoutItem),
+    ...blocks.map((b) => {
+      // a picture behind the content (covers most of the box, other things sit on it): a backdrop, drawn faint
+      const inside = (o: Box) => o !== b && o.x >= b.x - 1 && o.y >= b.y - 1 && o.x + o.w <= b.x + b.w + 1 && o.y + o.h <= b.y + b.h + 1;
+      const backdrop = b.w * b.h >= W * H * 0.6 && [...blocks, ...merged].filter(inside).length >= 2;
+      return [backdrop ? 2 : 1, pct(b.x), Math.round(b.y), pct(b.w), Math.round(b.h), b.r < 0 ? -1 : Math.round(b.r)] as SkeletonLayoutItem;
+    }),
     ...merged.map((l) => {
       // a bar about as tall as the letters, centred in the line box
       const bh = Math.max(4, Math.min(l.h, Math.round(l.fs * textHeight)));
