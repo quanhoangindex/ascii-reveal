@@ -29,7 +29,7 @@ export const FALLBACK =
 export type Slug = "skeleton" | "mascot" | "reveal" | "dragons" | "currents";
 export type Group = "Loading" | "Motion" | "Backgrounds";
 export const COMPONENTS: { slug: Slug; name: string; group: Group; isNew?: boolean }[] = [
-    { slug: "skeleton", name: "Skeleton", group: "Loading" },
+    { slug: "skeleton", name: "Skeleton", group: "Loading", isNew: true },
     { slug: "mascot", name: "Mascot", group: "Loading" },
     { slug: "reveal", name: "Reveal", group: "Motion" },
     { slug: "dragons", name: "Dragons", group: "Backgrounds", isNew: true },

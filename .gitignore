@@ -8,3 +8,6 @@ demo/dist/
 bench-*.json
 scripts/skeleton-bench/pages/
 scripts/skeleton-bench/results.json
+
+# files Claude sends into this folder
+Claude outputs/

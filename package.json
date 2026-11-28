@@ -38,6 +38,16 @@
         "default": "./dist/core.cjs"
       }
     },
+    "./auto": {
+      "import": {
+        "types": "./dist/auto.d.ts",
+        "default": "./dist/auto.js"
+      },
+      "require": {
+        "types": "./dist/auto.d.cts",
+        "default": "./dist/auto.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [

@@ -128,6 +128,26 @@ Pick a style with `variant`:
 
 Without React: `el.innerHTML = asciiSkeletonHTML({ lines: 3 })`, then `animateSkeletons(el)`, both from `ascii-reveal/core`.
 
+#### Auto skeleton
+
+Placing skeleton bars by hand takes time, and they rarely match the real component exactly, so the page jumps when the data lands. `AutoSkeleton` skips all that: wrap your real component, rendered with placeholder data, and the skeleton takes its exact shape.
+
+```tsx
+import { AutoSkeleton } from 'ascii-reveal/auto';
+
+{data ? <ProfileCard user={data} /> : (
+  <AutoSkeleton>
+    <ProfileCard user={placeholderUser} />
+  </AutoSkeleton>
+)}
+```
+
+- The card itself (background, border, dividers) stays on screen. Its text, images, avatars and buttons are hidden, and ASCII bars are drawn exactly where they sit: one bar per wrapped line of text, circles for round avatars, blocks for images and buttons.
+- It measures before the first paint (about 0.1 ms per card) and again when the width changes or an image loads.
+- Hints for anything it reads wrong: `data-skeleton="ignore"` skips an element, `"block"` draws it as one block, `"text"` always reads it as text lines.
+- Server rendering: `<AutoSkeleton copy>` shows a **Copy layout** button in development. Paste the result as `<AutoSkeleton layout="…">` and the skeleton is in the server HTML, in shape, before any JavaScript runs.
+- It's a separate import, about 2 KB gzipped, and only in your bundle if you use it. Without React: `measureSkeleton(el)` and `asciiSkeletonHTML({ layout })` from `ascii-reveal/core`.
+
 #### How much does it cost?
 
 A skeleton only does its job if it shows up as fast as a gray box and never delays the data, so we measured it against one. Pre-rendered pages, no JavaScript needed to paint, Chromium on a machine without a GPU (so all drawing is done in software, the worst case), median of 7–11 runs:

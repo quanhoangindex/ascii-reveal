@@ -16,8 +16,8 @@ const fixture = `<!doctype html><meta charset="utf-8">
   <article data-ascii="surface" style="padding:12px;border-radius:12px;background:#f3f3f3"><p data-value>42 ms</p></article>
 </div>
 <script type="module">
-  import { createAsciiReveal, asciiSkeletonHTML, animateSkeletons } from '/dist/core.js';
-  window.lib = { createAsciiReveal, asciiSkeletonHTML, animateSkeletons };
+  import { createAsciiReveal, asciiSkeletonHTML, animateSkeletons, measureSkeleton, layoutToString } from '/dist/core.js';
+  window.lib = { createAsciiReveal, asciiSkeletonHTML, animateSkeletons, measureSkeleton, layoutToString };
   window.ready = true;
 </script>`;
 
@@ -110,6 +110,24 @@ const shimmer = await page.evaluate(async () => {
   return [!!c, px, !!document.querySelector('[data-ars-animate] > canvas')].join(',');
 });
 check('animateSkeletons draws the shimmer on a canvas and cleans up', shimmer === 'true,true,false', shimmer);
+
+// 5b. auto skeleton: measure a real card, render the layout
+const auto = await page.evaluate(() => {
+  const card = document.createElement('div');
+  card.style.cssText = 'width:300px;padding:16px;font:16px system-ui';
+  card.innerHTML = '<img style="width:48px;height:48px;border-radius:50%;display:block"><p style="margin:12px 0 0">A title that is long enough to wrap onto a second line here</p><button style="margin-top:8px">Follow</button><span data-skeleton="ignore">skip me</span>';
+  document.body.append(card);
+  const l = window.lib.measureSkeleton(card);
+  const blocks = l.items.filter((i) => i[0] === 1), lines = l.items.filter((i) => i[0] === 0);
+  const d = document.createElement('div'); d.style.width = '300px';
+  d.innerHTML = window.lib.asciiSkeletonHTML({ layout: window.lib.layoutToString(l), css: false, animate: false });
+  document.body.append(d);
+  const sk = d.querySelector('.ars');
+  const out = [blocks.length, blocks[0][5], lines.length, sk.querySelectorAll('.ars-block').length + sk.querySelectorAll('.ars-line').length === l.items.length, Math.abs(sk.getBoundingClientRect().height - card.getBoundingClientRect().height) < 1].join(',');
+  card.remove(); d.remove();
+  return out;
+});
+check('measureSkeleton finds avatar (circle), button and wrapped text lines; layout renders at the same size', auto === '2,-1,2,true,true', auto);
 
 // 6. destroy cleans up the overlay
 await page.evaluate(() => window.c.destroy());

@@ -1,5 +1,7 @@
-import * as React from 'react';
+import * as react from 'react';
 import { HTMLAttributes, ReactNode, ElementType } from 'react';
+import { a as SkeletonVariant, S as SkeletonLayout } from './skeleton-Bm0SVRut.js';
+export { b as SkeletonSpec, c as asciiSkeletonHTML } from './skeleton-Bm0SVRut.js';
 
 type PresetName = 'decode' | 'dither' | 'terminal' | 'blueprint';
 interface Preset {
@@ -149,7 +151,7 @@ interface AsciiRevealProps extends Omit<HTMLAttributes<HTMLElement>, 'children'>
  * Mark cards with `data-ascii="surface"`, buttons or chips with `data-ascii="fade"`,
  * and anything to leave alone with `data-ascii="skip"`.
  */
-declare const AsciiReveal: React.ForwardRefExoticComponent<AsciiRevealProps & React.RefAttributes<AsciiRevealHandle>>;
+declare const AsciiReveal: react.ForwardRefExoticComponent<AsciiRevealProps & react.RefAttributes<AsciiRevealHandle>>;
 /**
  * Attach the effect to an element you render yourself.
  * Returns a ref callback plus `reveal` / `hide`.
@@ -166,26 +168,6 @@ declare function useAsciiReveal(options?: {
     reveal: (o?: RunOptions) => Promise<void>;
     hide: (o?: RunOptions) => Promise<void>;
 };
-
-type SkeletonVariant = 'dither' | 'scan' | 'braille' | 'terminal';
-interface SkeletonSpec {
-    /** Glyph style. Default `dither`. */
-    variant?: SkeletonVariant;
-    /** Number of text lines. Default 3. */
-    lines?: number;
-    /** Line widths (CSS). Defaults to a natural paragraph shape. */
-    widths?: (string | number)[];
-    /** Rows of glyphs for a block (image/avatar) skeleton. Overrides `lines`. */
-    rows?: number;
-    /** Seed for the glyph pattern. */
-    seed?: number;
-    /** Include the stylesheet. Default true; set false when you've added `SKELETON_CSS` to the page once. */
-    css?: boolean;
-    /** Shimmer. Default true. Set false for long lists: a still glyph pattern paints as fast as a gray box. */
-    animate?: boolean;
-}
-/** HTML string for non-React use: `el.innerHTML = asciiSkeletonHTML({ lines: 3 })`, then `animateSkeletons()` to start the shimmer. */
-declare function asciiSkeletonHTML(spec?: SkeletonSpec): string;
 
 interface AsciiSkeletonProps extends Omit<HTMLAttributes<HTMLElement>, 'children'> {
     /** Glyph style: `dither` (shaded blocks, default), `scan` (decode glyphs), `braille` (fine dots), `terminal` (0/1 in your accent color). */
@@ -207,6 +189,11 @@ interface AsciiSkeletonProps extends Omit<HTMLAttributes<HTMLElement>, 'children
     animate?: boolean;
     /** Element to render as. Default `span`. */
     as?: ElementType;
+    /**
+     * A measured layout: the skeleton takes the exact shape of your component. Get one from `<AutoSkeleton>`
+     * (its "Copy skeleton" output) or `measureSkeleton()` in `ascii-reveal/auto`. Overrides `lines` and `rows`.
+     */
+    layout?: string | SkeletonLayout;
 }
 /**
  * Instant ASCII placeholder. Pure markup + CSS: it paints on first render, works with server rendering,
@@ -220,11 +207,11 @@ interface AsciiSkeletonProps extends Omit<HTMLAttributes<HTMLElement>, 'children
  * </AsciiReveal>
  * ```
  */
-declare function AsciiSkeleton({ variant, lines, widths, rows, width, height, circle, seed, animate, as, style, className, ...rest }: AsciiSkeletonProps): React.ReactElement<any, string | React.JSXElementConstructor<any>>;
+declare function AsciiSkeleton({ variant, lines, widths, rows, width, height, circle, seed, animate, as, layout, style, className, ...rest }: AsciiSkeletonProps): react.ReactElement<any, string | react.JSXElementConstructor<any>>;
 
 /** Start the shimmer on one skeleton root (an element with class `ars`). Returns a function that stops it. */
 declare function animateSkeleton(root: HTMLElement): () => void;
 /** Start the shimmer on every animated skeleton inside `scope` (for markup from `asciiSkeletonHTML`). */
 declare function animateSkeletons(scope?: ParentNode): () => void;
 
-export { AsciiReveal, type AsciiRevealController, type AsciiRevealHandle, type AsciiRevealOptions, type AsciiRevealProps, AsciiSkeleton, type AsciiSkeletonProps, type Duration, type MascotDraw, type MascotName, type Origin, type Preset, type PresetName, type RunOptions, type SkeletonSpec, type SkeletonVariant, animateSkeleton, animateSkeletons, asciiSkeletonHTML, createAsciiReveal, imageMascot, mascots, presets, resolvePreset, useAsciiReveal };
+export { AsciiReveal, type AsciiRevealController, type AsciiRevealHandle, type AsciiRevealOptions, type AsciiRevealProps, AsciiSkeleton, type AsciiSkeletonProps, type Duration, type MascotDraw, type MascotName, type Origin, type Preset, type PresetName, type RunOptions, SkeletonVariant, animateSkeleton, animateSkeletons, createAsciiReveal, imageMascot, mascots, presets, resolvePreset, useAsciiReveal };

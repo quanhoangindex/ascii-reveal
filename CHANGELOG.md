@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased (0.4.0)
+
+### Added
+- **Auto skeleton:** `AutoSkeleton` from `ascii-reveal/auto`. Wrap your real component (rendered with placeholder data) and the skeleton takes its exact shape: the card's background and borders stay, its text, images, avatars and buttons become ASCII bars in the same places. No bars to place by hand, and no jump when the data lands.
+  - Measures before the first paint (~0.1 ms per card), and again on width changes and image loads.
+  - `data-skeleton="ignore" | "block" | "text"` hints for anything it reads wrong.
+  - `layout` prop: paste a saved layout (dev-only `copy` button, or `onMeasure`) and the skeleton paints in shape from server HTML, before any JavaScript runs.
+  - Separate entry, ~2 KB gzipped, only bundled when imported.
+- `AsciiSkeleton layout="…"` and `asciiSkeletonHTML({ layout })`: render a measured layout as plain markup.
+- `measureSkeleton()`, `layoutToString()` and `parseLayout()` in `ascii-reveal/core` for use without React.
+
 ## 0.3.0
 
 Answers two pieces of feedback: "isn't it too heavy?" and "skeletons are meant to render fast while content loads, does this?"
