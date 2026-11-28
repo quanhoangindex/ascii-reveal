@@ -40,7 +40,7 @@ const HAND_CODE: Record<Card, string> = {
             <AsciiSkeleton lines={2} widths={["55%", "40%"]} className="dc-skel-id" />
         </div>
         <div className="dc-stats">
-            {[0, 1, 2].map((i) => (
+            {[0, 1].map((i) => (
                 <div key={i}>
                     <AsciiSkeleton lines={2} widths={["60%", "45%"]} className="dc-skel-stat" />
                 </div>

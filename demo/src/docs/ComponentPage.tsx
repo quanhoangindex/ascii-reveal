@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
     ArrowDown01Icon,
     ArrowLeft02Icon,
@@ -228,6 +228,26 @@ function Preview({ name, doc, onSnippet }: { name: string; doc: Doc; onSnippet: 
     );
 }
 
+function UsageMore({ title, intro, code }: { title: string; intro: ReactNode; code: string }) {
+    const c = useCopy(code);
+    return (
+        <div className="usage-more">
+            <h3>{title}</h3>
+            <p>{intro}</p>
+            <div className="code">
+                <button type="button" className="copy" onClick={c.copy} aria-label={`Copy ${title} code`}>
+                    <Icon icon={Copy01Icon} size={12} stroke={1.8} /> {c.done || "Copy"}
+                </button>
+                <pre>
+                    <code>
+                        <Highlight code={code} />
+                    </code>
+                </pre>
+            </div>
+        </div>
+    );
+}
+
 function PropsTable({ name, props }: { name: string; props: Doc["props"] }) {
     return (
         <div className="props" role="table" aria-label={`${name} props`}>
@@ -362,6 +382,7 @@ export default function ComponentPage({ slug }: { slug: Slug }) {
                                     </code>
                                 </pre>
                             </div>
+                            {doc.usageMore?.map((u) => <UsageMore key={u.title} {...u} />)}
                         </section>
 
                         <section id="props" className="doc-sec" aria-labelledby="props-h">

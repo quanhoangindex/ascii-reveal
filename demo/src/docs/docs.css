@@ -276,3 +276,10 @@ button.nav-link { border: 0; background: none; cursor: pointer; }
 @media (max-width: 720px) {
   .ac-stage { grid-template-columns: minmax(0, 1fr); padding: 16px 12px; gap: 28px; min-height: 0; }
 }
+
+/* ---------- more usage examples (Skeleton: auto) ---------- */
+.usage-more { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.usage-more h3 { margin: 0; font: 600 16px/24px var(--sans); letter-spacing: -0.01em; }
+.usage-more p { margin: 0 0 4px; max-width: 65ch; font: 400 14px/20px var(--sans); color: var(--text-secondary); }
+.usage-more p code { font: 500 13px/20px var(--mono); color: var(--text-primary); }
+.usage-more p b { font-weight: 600; color: var(--text-primary); }

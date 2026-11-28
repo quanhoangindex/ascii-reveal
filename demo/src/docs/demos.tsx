@@ -24,6 +24,8 @@ export type Doc = {
     importLine: string;
     useDemo: (run: number) => Demo;
     props: PropRow[];
+    /** More usage examples after the main snippet. */
+    usageMore?: { title: string; intro: ReactNode; code: string }[];
     /** An extra section after the preview (Skeleton: the auto skeleton). */
     extra?: { id: string; label: string; title: string; isNew?: boolean; intro: ReactNode; body: () => ReactNode; props?: PropRow[] };
 };
@@ -364,6 +366,47 @@ export const DOC: Record<Slug, Doc> = {
             { name: "seed", type: "number", def: "–", desc: "Pattern seed, so neighbouring skeletons don’t look identical." },
             { name: "animate", type: "boolean", def: "true", desc: "Shimmer. Turn it off for long lists: a still pattern paints as fast as a grey box." },
             { name: "layout", type: "string", def: "–", desc: "A measured layout from AutoSkeleton. Draws the exact shape of your component as plain markup, no JavaScript needed." },
+        ],
+        usageMore: [
+            {
+                title: "Auto skeleton",
+                intro: (
+                    <>
+                        No bars to place: wrap your real component, rendered with placeholder data, and the skeleton
+                        takes its exact shape. The card’s background and borders stay; its text, images and buttons
+                        become bars.
+                    </>
+                ),
+                code: `import { AutoSkeleton } from "ascii-reveal/auto";
+
+{data ? (
+  <ProfileCard user={data} />
+) : (
+  <AutoSkeleton>
+    <ProfileCard user={placeholderUser} />
+  </AutoSkeleton>
+)}`,
+            },
+            {
+                title: "Server rendering",
+                intro: (
+                    <>
+                        Add <code>copy</code> while you develop and click <b>Copy layout</b> on the skeleton. Paste the
+                        result as <code>layout</code>: the skeleton is then in the server HTML, in shape, before any
+                        JavaScript runs.
+                    </>
+                ),
+                code: `<AutoSkeleton layout="317|b,0.28,1,99.44,112|b,6.94,77,20,72,-1|…">
+  <ProfileCard user={placeholderUser} />
+</AutoSkeleton>`,
+            },
+            {
+                title: "When it reads something wrong",
+                intro: <>Hints go on any element inside the component.</>,
+                code: `<span data-skeleton="ignore">Online</span>   {/* skip it */}
+<div data-skeleton="block">…</div>           {/* one block */}
+<div data-skeleton="text">…</div>            {/* always text lines */}`,
+            },
         ],
         extra: {
             id: "auto",
