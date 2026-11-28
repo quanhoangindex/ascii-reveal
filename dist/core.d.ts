@@ -92,6 +92,32 @@ interface AsciiRevealController {
 /** Attach the effect to any element. Works without React. */
 declare function createAsciiReveal(root: HTMLElement, options?: AsciiRevealOptions): AsciiRevealController;
 
+/**
+ * Skeleton layouts: a skeleton shaped exactly like a real component, as plain data.
+ *
+ * `measureSkeleton()` (from `ascii-reveal/auto`) reads a rendered component and returns one of these; the static
+ * skeleton renders it as absolutely positioned glyph rows, so it is still pure markup + CSS (paints on first frame,
+ * works with server rendering, no JavaScript) and the shimmer engine animates it like any other skeleton.
+ *
+ * Compact string form, so a measured layout can be pasted into code:
+ *   "H|l,x,y,w,h|b,x,y,w,h,r|g,…|…"   l = line, b = block, g = backdrop; x and w in % of the skeleton's width, y and h in px, r = corner radius in px (-1 = circle)
+ */
+
+/**
+ * `[kind, x%, y px, width %, height px, radius px]` — kind 0 = text line, 1 = block (image, avatar, button),
+ * 2 = backdrop (a background picture with content on top: drawn faint so the bars over it read). Radius -1 = circle.
+ */
+type SkeletonLayoutItem = [0 | 1 | 2, number, number, number, number, number?];
+interface SkeletonLayout {
+    /** Height in px. */
+    h: number;
+    /** Width in px at measure time (only used to keep lines proportional; the skeleton itself is fluid). */
+    w?: number;
+    items: SkeletonLayoutItem[];
+}
+declare function layoutToString(l: SkeletonLayout): string;
+declare function parseLayout(src: string | SkeletonLayout): SkeletonLayout;
+
 type SkeletonVariant = 'dither' | 'scan' | 'braille' | 'terminal';
 interface VariantSpec {
     base: string;
@@ -102,7 +128,7 @@ interface VariantSpec {
     bias: number;
 }
 declare const SKELETON_VARIANTS: Record<SkeletonVariant, VariantSpec>;
-declare const SKELETON_CSS = "\n:where(.ars){position:relative;display:block;font-family:var(--ascii-font,ui-monospace,\"SF Mono\",Menlo,Consolas,monospace);color:var(--ascii-skeleton,currentColor);user-select:none;pointer-events:none;--ars-base:.3;--ars-wave:.9;--ars-band:45%;--ars-speed:1.8s}\n.ars-line,.ars-block{position:relative;display:block;overflow:hidden;white-space:pre;line-height:1.3;contain:inline-size layout paint style}\n.ars-line+.ars-line{margin-top:.55em}\n.ars-block{line-height:1;border-radius:var(--ars-radius,8px);background:color-mix(in srgb,currentColor 6%,transparent)}\n.ars-base{display:block;opacity:var(--ars-base)}\n.ars>canvas{position:absolute;left:0;top:0;pointer-events:none}\n.ars-dither{--ars-base:.22;--ars-wave:.75;--ars-band:55%}\n.ars-dither .ars-line{line-height:1;letter-spacing:-.02em}\n.ars-braille{--ars-base:.35;--ars-wave:1;--ars-band:40%}\n.ars-scan{--ars-base:.28;--ars-wave:.95;--ars-band:38%}\n.ars-terminal{--ars-base:.16;--ars-wave:1;--ars-band:35%;--ars-speed:1.5s;--ars-wave-color:var(--ascii-accent,currentColor)}";
+declare const SKELETON_CSS = "\n:where(.ars){position:relative;display:block;font-family:var(--ascii-font,ui-monospace,\"SF Mono\",Menlo,Consolas,monospace);color:var(--ascii-skeleton,currentColor);user-select:none;pointer-events:none;--ars-base:.3;--ars-wave:.9;--ars-band:45%;--ars-speed:1.8s}\n.ars-line,.ars-block{position:relative;display:block;overflow:hidden;white-space:pre;line-height:1.3;contain:inline-size layout paint style}\n.ars-line+.ars-line{margin-top:.55em}\n.ars-block{line-height:1;border-radius:var(--ars-radius,8px);background:color-mix(in srgb,currentColor 6%,transparent)}\n.ars-backdrop{opacity:.35;background:none}\n.ars-base{display:block;opacity:var(--ars-base)}\n.ars>canvas{position:absolute;left:0;top:0;pointer-events:none}\n.ars-dither{--ars-base:.22;--ars-wave:.75;--ars-band:55%}\n.ars-dither .ars-line{line-height:1;letter-spacing:-.02em}\n.ars-braille{--ars-base:.35;--ars-wave:1;--ars-band:40%}\n.ars-scan{--ars-base:.28;--ars-wave:.95;--ars-band:38%}\n.ars-terminal{--ars-base:.16;--ars-wave:1;--ars-band:35%;--ars-speed:1.5s;--ars-wave-color:var(--ascii-accent,currentColor)}";
 /** A deterministic row of glyphs. */
 declare function glyphRow(seed: number, len: number, ramp?: string, gap?: number, bias?: number): string;
 interface SkeletonSpec {
@@ -120,6 +146,8 @@ interface SkeletonSpec {
     css?: boolean;
     /** Shimmer. Default true. Set false for long lists: a still glyph pattern paints as fast as a gray box. */
     animate?: boolean;
+    /** A measured layout (from `measureSkeleton` / the auto skeleton's "copy" output). Overrides `lines` and `rows`. */
+    layout?: string | SkeletonLayout;
 }
 /** HTML string for non-React use: `el.innerHTML = asciiSkeletonHTML({ lines: 3 })`, then `animateSkeletons()` to start the shimmer. */
 declare function asciiSkeletonHTML(spec?: SkeletonSpec): string;
@@ -129,4 +157,27 @@ declare function animateSkeleton(root: HTMLElement): () => void;
 /** Start the shimmer on every animated skeleton inside `scope` (for markup from `asciiSkeletonHTML`). */
 declare function animateSkeletons(scope?: ParentNode): () => void;
 
-export { type AsciiRevealController, type AsciiRevealOptions, type Duration, type MascotDraw, type MascotName, type Origin, type Preset, type PresetName, type RunOptions, SKELETON_CSS, SKELETON_VARIANTS, type SkeletonSpec, type SkeletonVariant, animateSkeleton, animateSkeletons, asciiSkeletonHTML, createAsciiReveal, glyphRow, imageMascot, mascots, presets, resolvePreset };
+/**
+ * Measure a rendered component and turn it into a skeleton layout.
+ *
+ * - Text: the browser's own line boxes (Range.getClientRects), so every wrapped line becomes a bar of its real length.
+ * - Images, video, canvas, svg, form fields, buttons and chips: one block each, with their corner radius (round = circle).
+ * - Hidden things (display:none, visibility:hidden, opacity:0) are skipped.
+ *
+ * Escape hatches on any element: `data-skeleton="ignore"` (skip it), `data-skeleton="block"` (one block, don't look inside),
+ * `data-skeleton="text"` (always read as text lines, even if it has a background).
+ *
+ * One pass of layout reads, no writes: a typical card takes well under a millisecond.
+ */
+
+interface MeasureOptions {
+    /** Text bar height as a share of the font size. Default 0.82 (about the height of lowercase + ascenders). */
+    textHeight?: number;
+    /** Blocks narrower than this (px) are dropped — tiny decorative dots. Default 6. */
+    minBlock?: number;
+    /** Tag every element that became a block with `data-ars-hide` (the auto skeleton uses it to hide them). */
+    mark?: boolean;
+}
+declare function measureSkeleton(root: HTMLElement, opts?: MeasureOptions): SkeletonLayout;
+
+export { type AsciiRevealController, type AsciiRevealOptions, type Duration, type MascotDraw, type MascotName, type MeasureOptions, type Origin, type Preset, type PresetName, type RunOptions, SKELETON_CSS, SKELETON_VARIANTS, type SkeletonLayout, type SkeletonLayoutItem, type SkeletonSpec, type SkeletonVariant, animateSkeleton, animateSkeletons, asciiSkeletonHTML, createAsciiReveal, glyphRow, imageMascot, layoutToString, mascots, measureSkeleton, parseLayout, presets, resolvePreset };
