@@ -60,7 +60,13 @@ button.nav-link { border: 0; background: none; cursor: pointer; }
 .comp-menu a span:first-child { flex: 1; }
 .comp-menu a:hover, .comp-menu a:focus-visible { background: var(--bg-surface-strong); color: var(--text-primary); outline: none; }
 .menu-label { padding: 6px 10px 4px; font: 500 11px/16px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); }
-.new { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--radius-full); background: var(--bg-accent-subtle); color: var(--text-accent);
+.new { display: inline-flex; align-items: center; flex: none; padding: 4px 8px; border-radius: var(--radius-full); color: #fff; white-space: nowrap;
+  font: 500 12px/16px var(--mono); letter-spacing: 0;
+  /* Figma: Chip (281:933) */
+  background-image: linear-gradient(121.18deg, rgba(255, 143, 183, 0.8) 1.15%, rgba(200, 10, 139, 0.8) 49.63%, rgba(111, 0, 113, 0.8) 100%);
+  box-shadow: 0 0 6px #a81876; }
+/* "Lab" (backgrounds not in the package yet) keeps the quiet accent chip */
+.tag-lab { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--radius-full); background: var(--bg-accent-subtle); color: var(--text-accent);
   font: 500 10px/14px var(--mono); letter-spacing: .02em; }
 .mm-group { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
 .mm-group + .mm-group { border-top: 1px solid var(--border-subtle); margin-top: 6px; }
@@ -258,7 +264,7 @@ button.nav-link { border: 0; background: none; cursor: pointer; }
 @media (max-width: 640px) { .footer .rail { padding-bottom: 48px; } }
 
 /* ---------- auto skeleton: hand-made vs auto ---------- */
-.sec-head h2 .new { vertical-align: 4px; margin-left: 6px; }
+.sec-head h2 .new { vertical-align: 5px; margin-left: 8px; }
 .sec-head p code { font: 500 13px/20px var(--mono); }
 .ac-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 28px; align-items: start; min-height: 472px;
   background: var(--bg-sunken); background-image: radial-gradient(circle at 1px 1px, var(--border-subtle) 1px, transparent 0); background-size: 16px 16px; }

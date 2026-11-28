@@ -319,7 +319,7 @@ export default function ComponentPage({ slug }: { slug: Slug }) {
                             <p className="doc-desc">{doc.desc}</p>
                             {doc.lab && (
                                 <p className="lab-note">
-                                    <span className="new">Lab</span> Runs on this site today. Ships in the package as{" "}
+                                    <span className="tag-lab">Lab</span> Runs on this site today. Ships in the package as{" "}
                                     <code>&lt;AsciiBackground /&gt;</code> next, so the API below may still change.
                                 </p>
                             )}
