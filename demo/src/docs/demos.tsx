@@ -11,6 +11,7 @@ import { DragonsScene } from "../home/DragonsScene";
 import { CurrentsScene } from "../home/CurrentsScene";
 import { VoiceNote } from "./VoiceNote";
 import { Ctl, Seg, Slider, jsx } from "./ui";
+import { AUTO_PROPS, AutoCompare } from "./AutoCompare";
 
 /* Per-component content for the docs pages: description, live demo, props. */
 
@@ -23,6 +24,8 @@ export type Doc = {
     importLine: string;
     useDemo: (run: number) => Demo;
     props: PropRow[];
+    /** An extra section after the preview (Skeleton: the auto skeleton). */
+    extra?: { id: string; label: string; title: string; isNew?: boolean; intro: ReactNode; body: () => ReactNode; props?: PropRow[] };
 };
 
 const PRESETS: [PresetName, string][] = [
@@ -360,7 +363,22 @@ export const DOC: Record<Slug, Doc> = {
             { name: "circle", type: "boolean", def: "false", desc: "Round block, for avatars." },
             { name: "seed", type: "number", def: "–", desc: "Pattern seed, so neighbouring skeletons don’t look identical." },
             { name: "animate", type: "boolean", def: "true", desc: "Shimmer. Turn it off for long lists: a still pattern paints as fast as a grey box." },
+            { name: "layout", type: "string", def: "–", desc: "A measured layout from AutoSkeleton. Draws the exact shape of your component as plain markup, no JavaScript needed." },
         ],
+        extra: {
+            id: "auto",
+            label: "Auto skeleton",
+            title: "Auto skeleton",
+            isNew: true,
+            intro: (
+                <>
+                    Wrap your real component and the skeleton takes its exact shape. No bars to place by hand, and nothing
+                    jumps when the data lands. Separate import, about 2 KB: <code>ascii-reveal/auto</code>.
+                </>
+            ),
+            body: () => <AutoCompare />,
+            props: AUTO_PROPS,
+        },
     },
     mascot: {
         desc: "Swaps the shimmer for a tiny animated ASCII character while the data takes its time. Pass an image URL if spiders aren’t on brand.",

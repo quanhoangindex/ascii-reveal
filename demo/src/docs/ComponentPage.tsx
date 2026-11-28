@@ -27,11 +27,13 @@ import {
 import { DOC, type Doc } from "./demos";
 import { Highlight } from "./ui";
 
-const SECTIONS = [
+type Section = readonly [id: string, label: string];
+const sectionsFor = (doc: Doc): Section[] => [
     ["preview", "Preview"],
+    ...(doc.extra ? [[doc.extra.id, doc.extra.label] as const] : []),
     ["usage", "Usage"],
     ["props", "Props"],
-] as const;
+];
 
 function promptFor(name: string, doc: Doc, snippet: string) {
     const props = doc.props
@@ -111,7 +113,7 @@ function Picker({ slug }: { slug: Slug }) {
 }
 
 /* ---------- on this page ---------- */
-function useActiveSection() {
+function useActiveSection(SECTIONS: Section[]) {
     const [active, setActive] = useState<string>("preview");
     useEffect(() => {
         const on = () => {
@@ -127,7 +129,7 @@ function useActiveSection() {
         on();
         window.addEventListener("scroll", on, { passive: true });
         return () => window.removeEventListener("scroll", on);
-    }, []);
+    }, [SECTIONS]);
     return active;
 }
 const jump = (id: string) =>
@@ -226,6 +228,33 @@ function Preview({ name, doc, onSnippet }: { name: string; doc: Doc; onSnippet: 
     );
 }
 
+function PropsTable({ name, props }: { name: string; props: Doc["props"] }) {
+    return (
+        <div className="props" role="table" aria-label={`${name} props`}>
+            <div className="props-row props-head" role="row">
+                <span role="columnheader">Prop</span>
+                <span role="columnheader">Type</span>
+                <span role="columnheader">Default</span>
+            </div>
+            {props.map((p) => (
+                <div className="props-row" role="row" key={p.name}>
+                    <span role="cell" className="p-name">
+                        <code>{p.name}</code>
+                        <small>{p.desc}</small>
+                    </span>
+                    <span role="cell" className="p-type">
+                        <code>{p.type}</code>
+                    </span>
+                    <span role="cell" className="p-def">
+                        <span className="p-k">Default</span>
+                        <code>{p.def}</code>
+                    </span>
+                </div>
+            ))}
+        </div>
+    );
+}
+
 export default function ComponentPage({ slug }: { slug: Slug }) {
     const c = COMPONENTS.find((x) => x.slug === slug)!;
     const doc = DOC[slug];
@@ -236,7 +265,8 @@ export default function ComponentPage({ slug }: { slug: Slug }) {
     const install = useCopy("npm i ascii-reveal");
     const prompt = useCopy(() => promptFor(c.name, doc, snippet));
     const usage = useCopy(() => `${doc.importLine}\n\n${snippet}`);
-    const active = useActiveSection();
+    const sections = useMemo(() => sectionsFor(doc), [doc]);
+    const active = useActiveSection(sections);
     const main = useRef<HTMLElement>(null);
     useEffect(() => {
         document.title = `${c.name} · ascii-reveal`;
@@ -304,6 +334,19 @@ export default function ComponentPage({ slug }: { slug: Slug }) {
                             <Preview key={slug} name={c.name} doc={doc} onSnippet={setSnippet} />
                         </section>
 
+                        {doc.extra && (
+                            <section id={doc.extra.id} className="doc-sec" aria-labelledby={`${doc.extra.id}-h`}>
+                                <div className="sec-head">
+                                    <h2 id={`${doc.extra.id}-h`}>
+                                        {doc.extra.title} {doc.extra.isNew && <span className="new">New</span>}
+                                    </h2>
+                                    <p>{doc.extra.intro}</p>
+                                </div>
+                                {doc.extra.body()}
+                                {doc.extra.props && <PropsTable name={doc.extra.title} props={doc.extra.props} />}
+                            </section>
+                        )}
+
                         <section id="usage" className="doc-sec" aria-labelledby="usage-h">
                             <div className="sec-head">
                                 <h2 id="usage-h">Usage</h2>
@@ -330,28 +373,7 @@ export default function ComponentPage({ slug }: { slug: Slug }) {
                                         : "Generated from the TypeScript types, so it never drifts."}
                                 </p>
                             </div>
-                            <div className="props" role="table" aria-label={`${c.name} props`}>
-                                <div className="props-row props-head" role="row">
-                                    <span role="columnheader">Prop</span>
-                                    <span role="columnheader">Type</span>
-                                    <span role="columnheader">Default</span>
-                                </div>
-                                {props.map((p) => (
-                                    <div className="props-row" role="row" key={p.name}>
-                                        <span role="cell" className="p-name">
-                                            <code>{p.name}</code>
-                                            <small>{p.desc}</small>
-                                        </span>
-                                        <span role="cell" className="p-type">
-                                            <code>{p.type}</code>
-                                        </span>
-                                        <span role="cell" className="p-def">
-                                            <span className="p-k">Default</span>
-                                            <code>{p.def}</code>
-                                        </span>
-                                    </div>
-                                ))}
-                            </div>
+                            <PropsTable name={c.name} props={props} />
                         </section>
 
                         <nav className="pager" aria-label="Previous and next component">
@@ -377,7 +399,7 @@ export default function ComponentPage({ slug }: { slug: Slug }) {
                     </main>
                     <aside className="docs-toc" aria-label="On this page">
                         <nav>
-                            {SECTIONS.map(([id, label]) => (
+                            {sections.map(([id, label]) => (
                                 <button
                                     key={id}
                                     type="button"
