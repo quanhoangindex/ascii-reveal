@@ -25,7 +25,7 @@
 .dc-skel-id { font-size: 14px; }
 .dc-btn { flex: none; font: 600 13px/1 var(--sans); padding: 10px 16px; border-radius: 999px; background: var(--solid); color: var(--on-solid); }
 .dc-btn-sk { flex: none; --ars-radius: 999px; }
-.dc-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--glass-line); }
+.dc-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: auto 0 0; padding-top: 16px; border-top: 1px solid var(--glass-line); }
 .dc-stats > div { display: flex; flex-direction: column; min-width: 0; }
 .dc-stats dt { font: 12px/1.2 var(--sans); color: var(--muted); }
 .dc-stats dd { margin: 6px 0 0; font: 600 26px/1.1 var(--mono); letter-spacing: -0.03em; color: var(--fg); }

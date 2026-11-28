@@ -16,8 +16,6 @@ const STRIPS = 16; // soft band edges: transparent → opaque (45–55%) → tra
 
 interface Row {
   i: number;
-  /** the row's own opacity (a faint backdrop shimmers faintly too) */
-  alpha: number;
   x: number; y: number; w: number; h: number;
   radius: number;
   img: HTMLCanvasElement;
@@ -112,7 +110,7 @@ function measure(S: Sk): () => void {
     }
     const rad = es.borderTopLeftRadius;
     const radius = rad.endsWith('%') ? (parseFloat(rad) / 100) * Math.min(r.width, r.height) : parseFloat(rad) || 0;
-    return { i, alpha: parseFloat(es.opacity) || 1, x: r.left - rr.left, y: r.top - rr.top, w: r.width, h: r.height, radius: Math.min(radius, Math.min(r.width, r.height) / 2), img: c, fh };
+    return { i, x: r.left - rr.left, y: r.top - rr.top, w: r.width, h: r.height, radius: Math.min(radius, Math.min(r.width, r.height) / 2), img: c, fh };
   });
   return () => {
     S.canvas.width = Math.max(1, Math.ceil(rr.width * dpr));
@@ -146,7 +144,7 @@ function draw(S: Sk, t: number) {
       const s0 = Math.max(x0, a0), s1 = Math.min(x1, a1);
       if (s1 <= s0) continue;
       const m = (k + 0.5) / STRIPS;
-      ctx.globalAlpha = (m < 0.45 ? m / 0.45 : m > 0.55 ? (1 - m) / 0.45 : 1) * S.opacity * R.alpha;
+      ctx.globalAlpha = (m < 0.45 ? m / 0.45 : m > 0.55 ? (1 - m) / 0.45 : 1) * S.opacity;
       ctx.drawImage(R.img, s0 * dpr, flick * R.fh, (s1 - s0) * dpr, R.h * dpr, R.x + s0, R.y, s1 - s0, R.h);
     }
     ctx.restore();

@@ -354,6 +354,7 @@ export const PROFILE = {
     avatar: "images/card-avatar.png",
     stats: [
         ["12.4k", "Followers"],
+        ["48", "Works"],
         ["3.1k", "Sold"],
     ] as [string, string][],
 };
@@ -479,7 +480,7 @@ export function DemoProfile({
                     })}
                 </div>
                 <div className="dc-stats">
-                    {[0, 1].map((i) => (
+                    {[0, 1, 2].map((i) => (
                         <div key={i}>
                             {sk({
                                 lines: 2,

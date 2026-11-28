@@ -60,13 +60,7 @@ button.nav-link { border: 0; background: none; cursor: pointer; }
 .comp-menu a span:first-child { flex: 1; }
 .comp-menu a:hover, .comp-menu a:focus-visible { background: var(--bg-surface-strong); color: var(--text-primary); outline: none; }
 .menu-label { padding: 6px 10px 4px; font: 500 11px/16px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--text-tertiary); }
-.new { display: inline-flex; align-items: center; flex: none; padding: 4px 8px; border-radius: var(--radius-full); color: #fff; white-space: nowrap;
-  font: 500 12px/16px var(--mono); letter-spacing: 0;
-  /* Figma: Chip (281:933) */
-  background-image: linear-gradient(121.18deg, rgba(255, 143, 183, 0.8) 1.15%, rgba(200, 10, 139, 0.8) 49.63%, rgba(111, 0, 113, 0.8) 100%);
-  box-shadow: 0 0 6px #a81876; }
-/* "Lab" (backgrounds not in the package yet) keeps the quiet accent chip */
-.tag-lab { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--radius-full); background: var(--bg-accent-subtle); color: var(--text-accent);
+.new { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: var(--radius-full); background: var(--bg-accent-subtle); color: var(--text-accent);
   font: 500 10px/14px var(--mono); letter-spacing: .02em; }
 .mm-group { display: flex; flex-direction: column; gap: 2px; padding-top: 6px; }
 .mm-group + .mm-group { border-top: 1px solid var(--border-subtle); margin-top: 6px; }
@@ -262,32 +256,3 @@ button.nav-link { border: 0; background: none; cursor: pointer; }
 .f-sign canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .f-sign:focus-visible { outline: 2px solid var(--border-focus, var(--text-primary)); outline-offset: -2px; }
 @media (max-width: 640px) { .footer .rail { padding-bottom: 48px; } }
-
-/* ---------- auto skeleton: hand-made vs auto ---------- */
-.sec-head h2 .new { vertical-align: 5px; margin-left: 8px; }
-.sec-head p code { font: 500 13px/20px var(--mono); }
-.ac-stage { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; padding: 28px; align-items: start; min-height: 472px;
-  background: var(--bg-sunken); background-image: radial-gradient(circle at 1px 1px, var(--border-subtle) 1px, transparent 0); background-size: 16px 16px; }
-.ac-stage.is-code { grid-template-columns: minmax(0, 1fr); gap: 20px; background: var(--bg-page); background-image: none; }
-.ac-pane, .ac-code { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
-.ac-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 24px; }
-.ac-jump, .ac-count { font: 500 11px/16px var(--mono); color: var(--text-tertiary); padding: 3px 8px; border-radius: var(--radius-full); background: var(--bg-surface-strong);
-  box-shadow: inset 0 0 0 1px var(--border-subtle); white-space: nowrap; }
-.ac-jump.is-ok { color: var(--text-success); background: var(--bg-success-subtle); box-shadow: none; }
-.ac-jump.is-bad { color: var(--text-warning); }
-.ac-card { display: flex; min-width: 0; }
-.ac-card > * { flex: 1; min-width: 0; }
-/* the comparison keeps the player card to the essentials (the homepage card keeps its label) */
-.ac-card .np-label { display: none; }
-.ac-code .code { margin: 0; }
-.ac-code pre { font-size: 12.5px; line-height: 20px; }
-@media (max-width: 720px) {
-  .ac-stage { grid-template-columns: minmax(0, 1fr); padding: 16px 12px; gap: 28px; min-height: 0; }
-}
-
-/* ---------- more usage examples (Skeleton: auto) ---------- */
-.usage-more { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
-.usage-more h3 { margin: 0; font: 600 16px/24px var(--sans); letter-spacing: -0.01em; }
-.usage-more p { margin: 0 0 4px; max-width: 65ch; font: 400 14px/20px var(--sans); color: var(--text-secondary); }
-.usage-more p code { font: 500 13px/20px var(--mono); color: var(--text-primary); }
-.usage-more p b { font-weight: 600; color: var(--text-primary); }

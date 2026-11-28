@@ -7,7 +7,3 @@ export type { MascotName, MascotDraw } from './mascots';
 export { asciiSkeletonHTML, glyphRow, SKELETON_CSS, SKELETON_VARIANTS } from './skeleton';
 export type { SkeletonSpec, SkeletonVariant } from './skeleton';
 export { animateSkeleton, animateSkeletons } from './skeleton-anim';
-export { layoutToString, parseLayout } from './skeleton-layout';
-export { measureSkeleton } from './skeleton-measure';
-export type { MeasureOptions } from './skeleton-measure';
-export type { SkeletonLayout, SkeletonLayoutItem } from './skeleton-layout';
