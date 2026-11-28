@@ -53,7 +53,6 @@ const HAND_CODE: Record<Card, string> = {
         <AsciiSkeleton rows={9} className="dc-fill" />
     </div>
     <div className="np-main">
-        <p className="np-label">Now playing</p>
         <div className="np-id">
             <AsciiSkeleton lines={2} widths={["70%", "45%"]} className="np-skel" />
         </div>

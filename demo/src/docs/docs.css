@@ -277,6 +277,8 @@ button.nav-link { border: 0; background: none; cursor: pointer; }
 .ac-jump.is-bad { color: var(--text-warning); }
 .ac-card { display: flex; min-width: 0; }
 .ac-card > * { flex: 1; min-width: 0; }
+/* the comparison keeps the player card to the essentials (the homepage card keeps its label) */
+.ac-card .np-label { display: none; }
 .ac-code .code { margin: 0; }
 .ac-code pre { font-size: 12.5px; line-height: 20px; }
 @media (max-width: 720px) {
