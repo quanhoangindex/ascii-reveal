@@ -49,6 +49,7 @@ interface AutoSkeletonProps extends Omit<HTMLAttributes<HTMLDivElement>, 'childr
 declare function AutoSkeleton({ children, variant, seed, animate, measure, onMeasure, copy, layout: saved, style, ...rest }: AutoSkeletonProps): react.DetailedReactHTMLElement<{
     style: CSSProperties;
     'data-ascii-auto': string;
+    'data-ascii-skeleton': string;
     defaultChecked?: boolean | undefined | undefined;
     defaultValue?: string | number | readonly string[] | undefined;
     suppressContentEditableWarning?: boolean | undefined | undefined;

@@ -173,7 +173,8 @@ export function AutoSkeleton({ children, variant = 'dither', seed = 1, animate =
     navigator.clipboard?.writeText(code).then(done, () => console.log(code));
   };
 
-  return createElement('div', { ...rest, style: { position: 'relative', ...style } as CSSProperties, 'data-ascii-auto': '' },
+  // data-ascii-skeleton: AsciiReveal treats the whole thing as a skeleton, so it never scrambles the hidden placeholder
+  return createElement('div', { ...rest, style: { position: 'relative', ...style } as CSSProperties, 'data-ascii-auto': '', 'data-ascii-skeleton': '' },
     createElement('style', { href: 'ascii-reveal-auto', precedence: 'default', dangerouslySetInnerHTML: { __html: AUTO_CSS } } as Record<string, unknown>),
     createElement('div', { ref: host, 'aria-hidden': true, 'data-ars-host': '', style: layout ? undefined : { opacity: 0 } }, children),
     layout && createElement(AsciiSkeleton, { layout, variant, seed, animate, style: { position: 'absolute', left: 0, top: 0, width: '100%', color: ink } }),

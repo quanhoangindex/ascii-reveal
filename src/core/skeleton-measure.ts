@@ -38,7 +38,7 @@ export function measureSkeleton(root: HTMLElement, opts: MeasureOptions = {}): S
     return x1 - x0 >= 2 && y1 - y0 >= 2 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
   };
   const lines: Line[] = [];
-  const blocks: (Box & { r: number })[] = [];
+  const blocks: (Box & { r: number; abs?: boolean })[] = [];
   const range = document.createRange();
 
   const radiusOf = (cs: CSSStyleDeclaration, r: DOMRect) => {
@@ -51,7 +51,31 @@ export function measureSkeleton(root: HTMLElement, opts: MeasureOptions = {}): S
     if (mark) el.setAttribute('data-ars-hide', '');
     if (r.width < minBlock || r.height < 2) return;
     const b = clip(r.left - rr.left, r.top - rr.top, r.width, r.height);
-    if (b) blocks.push({ ...b, r: radiusOf(cs, r) });
+    if (b) blocks.push({ ...b, r: radiusOf(cs, r), abs: cs.position === 'absolute' || cs.position === 'fixed' });
+  };
+
+  // the visible window of an element: clipped by every overflow-hidden ancestor up to the root
+  // (a line-clamped paragraph still reports its hidden lines; they must not become bars)
+  const clips = new Map<Element, Box | null>();
+  const visibleBox = (el: Element): Box | null => {
+    if (el === root || !el.parentElement) return { x: 0, y: 0, w: W, h: H };
+    if (clips.has(el)) return clips.get(el)!;
+    let box = visibleBox(el.parentElement);
+    const cs = getComputedStyle(el);
+    if (box && (cs.overflowX !== 'visible' || cs.overflowY !== 'visible')) {
+      const r = el.getBoundingClientRect();
+      const x0 = Math.max(box.x, r.left - rr.left), y0 = Math.max(box.y, r.top - rr.top);
+      const x1 = Math.min(box.x + box.w, r.right - rr.left), y1 = Math.min(box.y + box.h, r.bottom - rr.top);
+      box = x1 > x0 && y1 > y0 ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
+    }
+    clips.set(el, box);
+    return box;
+  };
+  const within = (b: Box | null, v: Box | null): Box | null => {
+    if (!b || !v) return null;
+    const x0 = Math.max(b.x, v.x), y0 = Math.max(b.y, v.y), x1 = Math.min(b.x + b.w, v.x + v.w), y1 = Math.min(b.y + b.h, v.y + v.h);
+    // a text line that's mostly hidden (the clamped 4th line) is dropped, not drawn as a sliver
+    return x1 - x0 >= 2 && y1 - y0 >= Math.min(b.h * 0.6, b.h - 1) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : null;
   };
 
   const walk = (el: Element) => {
@@ -62,7 +86,7 @@ export function measureSkeleton(root: HTMLElement, opts: MeasureOptions = {}): S
         range.selectNodeContents(node);
         for (const r of Array.from(range.getClientRects())) {
           if (r.width < 2 || r.height < 2) continue;
-          const b = clip(r.left - rr.left, r.top - rr.top, r.width, r.height);
+          const b = within(clip(r.left - rr.left, r.top - rr.top, r.width, r.height), visibleBox(el));
           if (b) lines.push({ ...b, fs });
         }
         continue;
@@ -107,7 +131,10 @@ export function measureSkeleton(root: HTMLElement, opts: MeasureOptions = {}): S
     ...blocks.map((b) => {
       // a picture behind the content (covers most of the box, other things sit on it): a backdrop, drawn faint
       const inside = (o: Box) => o !== b && o.x >= b.x - 1 && o.y >= b.y - 1 && o.x + o.w <= b.x + b.w + 1 && o.y + o.h <= b.y + b.h + 1;
-      const backdrop = b.w * b.h >= W * H * 0.6 && [...blocks, ...merged].filter(inside).length >= 2;
+      // …or a picture laid absolutely over/under other content (a decoration, a hero image behind text)
+      const hits = (o: Box) => o !== b && o.x < b.x + b.w && o.x + o.w > b.x && o.y < b.y + b.h && o.y + o.h > b.y;
+      const others = [...blocks, ...merged];
+      const backdrop = (b.w * b.h >= W * H * 0.6 && others.filter(inside).length >= 2) || (!!b.abs && others.filter(hits).length >= 2);
       return [backdrop ? 2 : 1, pct(b.x), Math.round(b.y), pct(b.w), Math.round(b.h), b.r < 0 ? -1 : Math.round(b.r)] as SkeletonLayoutItem;
     }),
     ...merged.map((l) => {
